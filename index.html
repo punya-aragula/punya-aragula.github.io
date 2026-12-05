@@ -18,8 +18,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=JetBrains+Mono:wght@400;600&amp;family=Lexend:wght@300..700&amp;display=swap">
-<!-- fonts for the Kannada, Tamil and Hindi greetings -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500&amp;family=Noto+Sans+Kannada:wght@500&amp;family=Noto+Sans+Tamil:wght@500&amp;display=swap">
+<!-- soft, rounded fonts for the greeting: Baloo 2 (English + Hindi), Baloo Tamma 2 (Kannada), Baloo Thambi 2 (Tamil) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500&amp;family=Baloo+Tamma+2:wght@500&amp;family=Baloo+Thambi+2:wght@500&amp;display=swap">
 <link rel="stylesheet" href="main.css">
 <script>
   /* pick up a saved light/dark choice before the page paints */
@@ -90,16 +90,6 @@
         <p class="avail"><span class="pulse" aria-hidden="true"></span>Open to summer 2027 research internships</p>
       </div>
 
-      <nav class="toc" aria-label="Sections">
-        <a href="#about">About</a>
-        <a href="#publications">Publications</a>
-        <a href="#experience">Experience</a>
-        <a href="#methods">Methods</a>
-        <a href="#service">Service</a>
-        <a href="#life">Life</a>
-        <a href="#contact">Contact</a>
-      </nav>
-
       <ul class="elsewhere" aria-label="Links">
         <li><a href="mailto:punyara@unc.edu">Email</a></li>
         <li><a href="Punya_Aragula_CV.pdf" target="_blank" rel="noopener">CV</a></li>
@@ -112,6 +102,17 @@
     </div>
   </aside>
 
+  <!-- ============ TOP NAV (top right) ============ -->
+  <nav class="toc" aria-label="Sections">
+    <a href="#about">About</a>
+    <a href="#publications">Publications</a>
+    <a href="#experience">Experience</a>
+    <a href="#methods">Methods</a>
+    <a href="#service">Service</a>
+    <a href="#life">Life</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
   <!-- ============ CONTENT ============ -->
   <main class="content" id="content">
 
@@ -119,7 +120,7 @@
     <section class="block" id="about" aria-labelledby="h-about">
       <h1 id="h-about" class="lede">
         <span class="pa-sr-only">Hello! </span>
-        <span class="hello" id="hello" aria-hidden="true" title="Say hello again"><span class="hello-word" id="hello-word" lang="en">Hello</span><span class="hello-lang" id="hello-lang"></span></span>
+        <span class="hello" id="hello" aria-hidden="true" title="Say hello again"><span class="hello-word" id="hello-word" lang="en">Hello!</span><span class="hello-lang" id="hello-lang"></span></span>
         I study how people <em class="hl-a">live with AI</em>, and what their experiences should teach us about how AI is <em class="hl-b">evaluated and governed</em>.</h1>
 
       <!-- Runs right away (not in main.js) so the greeting starts before the page appears -->
@@ -144,14 +145,16 @@
         var label = document.getElementById('hello-lang');
         if (!box) return;
 
+        /* starts on Hello!, goes through the cycle once, ends on Hello! */
         var greetings = [
-          { text: 'ನಮಸ್ಕಾರ', lang: 'kn', name: 'Kannada' },
-          { text: 'வணக்கம்', lang: 'ta', name: 'Tamil' },
-          { text: 'नमस्कार', lang: 'hi', name: 'Hindi' },
-          { text: 'Hello',   lang: 'en', name: '' }
+          { text: 'Hello!',   lang: 'en', name: '' },
+          { text: 'ನಮಸ್ಕಾರ!', lang: 'kn', name: 'Kannada' },
+          { text: 'வணக்கம்!', lang: 'ta', name: 'Tamil' },
+          { text: 'नमस्कार!', lang: 'hi', name: 'Hindi' },
+          { text: 'Hello!',   lang: 'en', name: '' }
         ];
-        var HOLD = 1200;  /* ms each word stays on screen */
-        var FADE = 250;   /* ms for the fade between words */
+        var HOLD = 2200;  /* ms each word stays on screen */
+        var FADE = 600;   /* ms for the fade between words (match the CSS transition) */
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var playing = false;
 
@@ -168,14 +171,14 @@
           if (playing || reduce) return;
           playing = true;
           var queue = greetings.slice();
-          if (fromLoad) { set(queue.shift()); } else { swap(queue.shift()); }
-          var timer = setInterval(function () {
+          set(queue.shift());   /* Hello! is already showing */
+          function next() {
             swap(queue.shift());
-            if (!queue.length) {
-              clearInterval(timer);
-              setTimeout(function () { playing = false; }, FADE);
-            }
-          }, HOLD);
+            if (queue.length) { setTimeout(next, HOLD); }
+            else { setTimeout(function () { playing = false; }, FADE); }
+          }
+          /* on page load, rest on Hello! first; on a click, start right away */
+          setTimeout(next, fromLoad ? HOLD : 150);
         }
 
         var seen = false;
