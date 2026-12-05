@@ -139,7 +139,7 @@
           audio.addEventListener('pause', function () { sayBtn.classList.remove('is-playing'); });
         }
 
-        /* ---------- Greeting: plays once per visit, lands on Hello, click to replay ---------- */
+        /* ---------- Greeting: plays on every page load, lands on Hello!, click to replay ---------- */
         var box = document.getElementById('hello');
         var word = document.getElementById('hello-word');
         var label = document.getElementById('hello-lang');
@@ -153,8 +153,8 @@
           { text: 'नमस्कार!', lang: 'hi', name: 'Hindi' },
           { text: 'Hello!',   lang: 'en', name: '' }
         ];
-        var HOLD = 2200;  /* ms each word stays on screen */
-        var FADE = 600;   /* ms for the fade between words (match the CSS transition) */
+        var HOLD = 1600;  /* ms each word stays on screen */
+        var FADE = 400;   /* ms for the fade between words (match the CSS transition) */
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var playing = false;
 
@@ -181,12 +181,7 @@
           setTimeout(next, fromLoad ? HOLD : 150);
         }
 
-        var seen = false;
-        try {
-          seen = sessionStorage.getItem('helloPlayed') === '1';
-          sessionStorage.setItem('helloPlayed', '1');
-        } catch (e) {}
-        if (!seen) play(true);
+        play(true);   /* every time someone lands on (or reloads) the page */
 
         box.addEventListener('click', function () { play(false); });
       })();
