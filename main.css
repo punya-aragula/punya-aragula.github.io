@@ -270,3 +270,99 @@ html { scrollbar-width: thin; scrollbar-color: rgba(143, 211, 193, 0.35) transpa
 .side-inner::-webkit-scrollbar { width: 0; }
 .side-inner:hover { scrollbar-width: thin; }
 .side-inner:hover::-webkit-scrollbar { width: 6px; }
+
+/* ==========================================================
+   Pronouns, name pronunciation, multilingual greeting
+   ========================================================== */
+
+/* ---------- pronouns ---------- */
+.pronouns {
+  font-family: var(--f-text);
+  font-weight: 400;
+  font-size: 0.62em;
+  color: var(--ink-soft);
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+/* ---------- "how to say my name" ---------- */
+.say-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.say-name-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--rule-strong);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color .2s, border-color .2s, transform .2s;
+}
+.say-name-btn:hover { color: var(--ink); border-color: var(--ink-soft); }
+.say-name-btn:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+.say-name-btn.is-playing { color: var(--sea); border-color: var(--sea); transform: scale(1.08); }
+.say-name-btn svg { width: 14px; height: 14px; }
+.say-name-text {
+  font-family: var(--f-mono);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  letter-spacing: .02em;
+  color: var(--ink-soft);
+}
+
+/* ---------- greeting above the headline ---------- */
+.hello {
+  display: block;
+  min-height: 1.45em;          /* keeps the line steady across scripts */
+  margin-bottom: 2px;
+  cursor: pointer;
+}
+.hello-word {
+  display: inline-block;
+  font-weight: 500;
+  color: var(--apricot);
+  transition: opacity .25s ease, transform .25s ease;
+}
+.hello-word.is-out { opacity: 0; transform: translateY(.15em); }
+.hello-word:lang(kn) { font-family: "Noto Sans Kannada", var(--f-head); }
+.hello-word:lang(ta) { font-family: "Noto Sans Tamil", var(--f-head); }
+.hello-word:lang(hi) { font-family: "Noto Sans Devanagari", var(--f-head); }
+.hello:hover .hello-word {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.hello-lang {
+  display: inline-block;
+  margin-left: 12px;
+  vertical-align: middle;
+  font: 600 0.68rem var(--f-mono);   /* same as the "Under review" flags */
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.hello-lang:empty { display: none; }
+
+/* text only screen readers hear */
+.pa-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hello { cursor: default; }
+}
