@@ -18,6 +18,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=JetBrains+Mono:wght@400;600&amp;family=Lexend:wght@300..700&amp;display=swap">
+<!-- fonts for the Kannada, Tamil and Hindi greetings -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500&amp;family=Noto+Sans+Kannada:wght@500&amp;family=Noto+Sans+Tamil:wght@500&amp;display=swap">
 <link rel="stylesheet" href="main.css">
 <script>
   /* pick up a saved light/dark choice before the page paints */
@@ -71,7 +73,19 @@
       </div>
 
       <div class="who">
-        <p class="name">Punya S. Aragula</p>
+        <p class="name">Punya S. Aragula <span class="pronouns">(she/her)</span></p>
+        <div class="say-name">
+          <button type="button" class="say-name-btn" aria-label="Play how to pronounce Punya Aragula">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H2v6h4l5 4V5z"/>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+              <path d="M19 5a10 10 0 0 1 0 14"/>
+            </svg>
+          </button>
+          <!-- REPLACE with your own phonetic spelling -->
+          <span class="say-name-text">PUN-yuh uh-RAA-guh-luh</span>
+          <audio id="name-audio" src="audio/name.m4a" preload="none"></audio>
+        </div>
         <p class="role">PhD student, Information Science<br>UNC Chapel Hill<br>Society-Centered AI Lab (SAIL)</p>
         <p class="avail"><span class="pulse" aria-hidden="true"></span>Open to summer 2027 research internships</p>
       </div>
@@ -103,7 +117,77 @@
 
     <!-- About -->
     <section class="block" id="about" aria-labelledby="h-about">
-      <h1 id="h-about" class="lede">I study how people <em class="hl-a">live with AI</em>, and what their experiences should teach us about how AI is <em class="hl-b">evaluated and governed</em>.</h1>
+      <h1 id="h-about" class="lede">
+        <span class="pa-sr-only">Hello! </span>
+        <span class="hello" id="hello" aria-hidden="true" title="Say hello again"><span class="hello-word" id="hello-word" lang="en">Hello</span><span class="hello-lang" id="hello-lang"></span></span>
+        I study how people <em class="hl-a">live with AI</em>, and what their experiences should teach us about how AI is <em class="hl-b">evaluated and governed</em>.</h1>
+
+      <!-- Runs right away (not in main.js) so the greeting starts before the page appears -->
+      <script>
+      (function () {
+        /* ---------- Name pronunciation button ---------- */
+        var audio = document.getElementById('name-audio');
+        var sayBtn = document.querySelector('.say-name-btn');
+        if (audio && sayBtn) {
+          sayBtn.addEventListener('click', function () {
+            audio.currentTime = 0;
+            audio.play();
+          });
+          audio.addEventListener('play', function () { sayBtn.classList.add('is-playing'); });
+          audio.addEventListener('ended', function () { sayBtn.classList.remove('is-playing'); });
+          audio.addEventListener('pause', function () { sayBtn.classList.remove('is-playing'); });
+        }
+
+        /* ---------- Greeting: plays once per visit, lands on Hello, click to replay ---------- */
+        var box = document.getElementById('hello');
+        var word = document.getElementById('hello-word');
+        var label = document.getElementById('hello-lang');
+        if (!box) return;
+
+        var greetings = [
+          { text: 'ನಮಸ್ಕಾರ', lang: 'kn', name: 'Kannada' },
+          { text: 'வணக்கம்', lang: 'ta', name: 'Tamil' },
+          { text: 'नमस्कार', lang: 'hi', name: 'Hindi' },
+          { text: 'Hello',   lang: 'en', name: '' }
+        ];
+        var HOLD = 1200;  /* ms each word stays on screen */
+        var FADE = 250;   /* ms for the fade between words */
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var playing = false;
+
+        function set(g) {
+          word.textContent = g.text;
+          word.lang = g.lang;
+          label.textContent = g.name;
+        }
+        function swap(g) {
+          word.classList.add('is-out');
+          setTimeout(function () { set(g); word.classList.remove('is-out'); }, FADE);
+        }
+        function play(fromLoad) {
+          if (playing || reduce) return;
+          playing = true;
+          var queue = greetings.slice();
+          if (fromLoad) { set(queue.shift()); } else { swap(queue.shift()); }
+          var timer = setInterval(function () {
+            swap(queue.shift());
+            if (!queue.length) {
+              clearInterval(timer);
+              setTimeout(function () { playing = false; }, FADE);
+            }
+          }, HOLD);
+        }
+
+        var seen = false;
+        try {
+          seen = sessionStorage.getItem('helloPlayed') === '1';
+          sessionStorage.setItem('helloPlayed', '1');
+        } catch (e) {}
+        if (!seen) play(true);
+
+        box.addEventListener('click', function () { play(false); });
+      })();
+      </script>
 
       <div class="about-text">
         <p>I’m a second-year PhD student in Information Science at the University of North Carolina at Chapel Hill. I’m advised by <a href="https://sites.google.com/view/maggiemelo" target="_blank" rel="noopener">Dr. Marijel (Maggie) Melo</a>, my primary academic advisor. I’m also a graduate researcher in <a href="https://www.cs.unc.edu/~gaikwad/" target="_blank" rel="noopener">Dr. Neil Gaikwad</a>’s Society-Centered AI Lab (SAIL), where he is my research advisor.</p>
